@@ -9,5 +9,4 @@ public class HomeRentalManagementSystemApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(HomeRentalManagementSystemApplication.class, args);
 	}
-
 }
