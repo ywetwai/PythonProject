@@ -23,6 +23,14 @@
                 </a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link text-white"
+                   th:classappend="${page=='availableProperties'} ? ' active bg-primary text-white' : ''"
+                   th:href="@{/tenant/availableProperties}">
+                    <i class="bi bi-building me-2"></i>Available Properties
+                </a>
+            </li>
+
             <li class="nav-item mb-2">
                 <a class="nav-link text-white"
                    th:classappend="${page=='myRentals'} ? ' active bg-primary text-white' : ''"
@@ -57,9 +65,9 @@
 
             <li class="nav-item">
                 <a class="nav-link text-white"
-                   th:classappend="${page=='reports'} ? ' active bg-primary text-white' : ''"
-                   th:href="@{/tenant/reports}">
-                    <i class="bi bi-bar-chart me-2"></i>Reports
+                   th:classappend="${page=='contract'} ? ' active bg-primary text-white' : ''"
+                   th:href="@{/tenant/contract}">
+                    <i class="bi bi-file-earmark-check me-2"></i>Contract
                 </a>
             </li>
 
