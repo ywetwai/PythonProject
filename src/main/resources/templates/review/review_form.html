@@ -11,57 +11,66 @@
     <style>
         body { background-color: #f7f7f7; }
 
-        .rating-input {
-            direction: rtl;
+        .rating-stars-container {
+            font-size: 1.6em;
+            color: #ddd;
+            cursor: pointer;
+            display: inline-block;
+            white-space: nowrap;
+            user-select: none;
+            margin-bottom: 0.5rem;
+        }
+
+        .rating-stars-container i {
+            padding: 0 2px;
+            transition: color 0.2s;
+        }
+
+        .rating-stars-container i.bi-star-fill,
+        .rating-stars-container i.bi-star-half {
+            color: #ffc107;
+        }
+
+        .review-card-display {
+            font-size: 1.1em;
             display: inline-block;
         }
-        .rating-input input[type="radio"] {
-            display: none;
+        .review-card-display i.rating-star-icon {
+            color: #ffc107;
+            font-size: 1em;
+            padding: 0 1px;
         }
-        .rating-input label {
+        .review-card-display i.bi-star {
             color: #ddd;
-            font-size: 2em;
-            padding: 0 5px;
-            cursor: pointer;
         }
 
-        .rating-input input[type="radio"]:checked ~ label,
-        .rating-input label:hover,
-        .rating-input label:hover ~ label {
-            color: #ffc107;
-        }
-
-        .rating-display i.rating-star-icon {
-            color: #ffc107;
-            font-size: 1.1em;
-        }
-        .rating-display i.bi-star {
-             color: #ddd;
+        .review-item {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
         }
     </style>
 </head>
 <body>
 
 <div th:fragment="review-ui" class="container py-4">
-    <h3 class="mb-4 text-center">Tenant Review Section</h3>
 
-    <div class="card p-4 mb-5 border-0 shadow-sm" style="background-color: #ffffff;">
-        <h4 class="mb-3">✍️ Write a Review</h4>
+    <div class="card p-4 border-0 shadow-sm" style="background-color: #ffffff;">
+        <h4 class="mb-3">Write a Review</h4>
 
-        <form th:action="@{/review/submit}" method="post">
+        <form th:action="@{/review/submit}" method="post" id="reviewForm">
             <h5 class="mb-3">Share Your Experience</h5>
 
-            <div class="rating-input mb-3">
-                <input type="radio" id="star5" name="rating" value="5" required>
-                <label for="star5" title="5 stars" class="bi bi-star-fill"></label>
-                <input type="radio" id="star4" name="rating" value="4">
-                <label for="star4" title="4 stars" class="bi bi-star-fill"></label>
-                <input type="radio" id="star3" name="rating" value="3">
-                <label for="star3" title="3 stars" class="bi bi-star-fill"></label>
-                <input type="radio" id="star2" name="rating" value="2">
-                <label for="star2" title="2 stars" class="bi bi-star-fill"></label>
-                <input type="radio" id="star1" name="rating" value="1">
-                <label for="star1" title="1 star" class="bi bi-star-fill"></label>
+            <div class="rating-input-js">
+                <input type="hidden" name="rating" id="ratingValue" value="0" required>
+
+                <div id="ratingStars" class="rating-stars-container" data-rating="0">
+                    <i class="bi bi-star" data-value="1"></i>
+                    <i class="bi bi-star" data-value="2"></i>
+                    <i class="bi bi-star" data-value="3"></i>
+                    <i class="bi bi-star" data-value="4"></i>
+                    <i class="bi bi-star" data-value="5"></i>
+                </div>
             </div>
 
             <div class="mb-4">
@@ -71,54 +80,96 @@
             <input type="hidden" name="propertyId" th:value="${property != null ? property.id : 0}">
             <input type="hidden" name="tenantId" th:value="${currentUser != null ? currentUser.id : 0}">
 
-            <button type="submit" class="btn btn-success submit-review-btn"><i class="bi bi-check-circle-fill"></i> Submit Review</button>
+            <button type="submit" class="btn btn-success submit-review-btn">Submit Review</button>
         </form>
     </div>
 
-    <h4 class="mb-3" th:if="${pastReviews != null}">
-        Tenant Reviews (<span th:text="${pastReviews.size()}">0</span>)
-    </h4>
-    <h4 class="mb-3" th:unless="${pastReviews != null}">
-        Tenant Reviews (0)
-    </h4>
+    <h4 class="mb-3 mt-5">Tenant Reviews (<span th:text="${pastReviews != null ? pastReviews.size() : 0}">0</span>)</h4>
 
-    <div class="row g-4">
+    <div class="review-list-container mb-5">
+        <div class="review-item" th:each="review : ${pastReviews}">
+            <h6 class="fw-bold mb-1">
+                Tenant Name: <span th:text="${review.tenant.username}">Aung Kyaw</span>
+            </h6>
 
-        <div class="col-md-6" th:each="review : ${pastReviews}">
-            <div class="card review-history-card h-100 p-3 shadow-sm">
-
-                <h6 class="fw-bold mb-2">
-                    Review ID: <span th:text="${review.id}">1</span>
-                    <span class="small text-muted float-end">By: <span th:text="${review.tenant.username}">Tenant Name</span></span>
-                </h6>
-
-                <p class="small text-muted mb-2">
-                    <i class="bi bi-clock"></i> Updated: <span th:text="${#dates.format(review.updatedAt, 'dd-MMM-yyyy')}">10-Nov-2025</span>
-                </p>
-
-                <div class="rating-display mb-2">
-                    <th:block th:each="star : ${#numbers.sequence(1, 5)}">
-                        <i th:class="${review.rating >= star} ? 'bi bi-star-fill' : 'bi bi-star'"
+            <div class="review-card-display mb-1">
+                <th:block th:with="ratingVal=${review.rating}">
+                    <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                        <i th:class="${i <= ratingVal} ? 'bi bi-star-fill' : (${i - 0.5 <= ratingVal} and ${ratingVal - (i-1) < 1} ? 'bi bi-star-half' : 'bi bi-star')"
                            class="rating-star-icon"></i>
                     </th:block>
-                    <span class="small text-muted ms-2"> (<span th:text="${review.rating}">4</span>/5)</span>
-                </div>
-
-                <p class="small mb-3" th:text="${review.comment}">Nice place</p>
-
-                <div class="d-flex justify-content-end gap-2 mt-auto">
-                    <button class="btn btn-sm btn-outline-primary">Edit</button>
-                    <button class="btn btn-sm btn-outline-danger">Delete</button>
-                </div>
+                </th:block>
             </div>
+
+            <p class="small mb-0" th:text="${review.comment}">Nice place</p>
         </div>
 
         <div class="col-12 text-center text-muted py-4" th:if="${pastReviews == null or pastReviews.isEmpty()}">
-            No reviews yet for this property. Be the first!
+            No reviews yet for this property.
         </div>
-
     </div>
+
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const starsContainer = document.getElementById('ratingStars');
+        const hiddenInput = document.getElementById('ratingValue');
+        const stars = starsContainer.querySelectorAll('i');
+        let currentRating = 0;
+
+        function updateStars(rating) {
+            stars.forEach((star, index) => {
+                const starValue = index + 1;
+
+                star.className = 'bi bi-star';
+
+                if (starValue <= rating) {
+                    star.className = 'bi bi-star-fill';
+                } else if (starValue - 0.5 <= rating) {
+                    star.className = 'bi bi-star-half';
+                }
+            });
+        }
+
+        // 1. Mouse Move
+        starsContainer.addEventListener('mousemove', function(e) {
+            const rect = starsContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const totalWidth = rect.width;
+
+            let calculatedRating = (x / totalWidth) * 5;
+
+            let snappedRating = Math.round(calculatedRating * 2) / 2;
+
+            if (snappedRating < 0.5) snappedRating = 0;
+
+            updateStars(snappedRating);
+
+            starsContainer.dataset.rating = snappedRating;
+        });
+
+        starsContainer.addEventListener('mouseleave', function() {
+            updateStars(currentRating);
+        });
+
+        starsContainer.addEventListener('mouseover', function() {
+            let tempRating = parseFloat(starsContainer.dataset.rating);
+
+            if (tempRating == currentRating) {
+                currentRating = 0;
+            } else {
+                currentRating = tempRating;
+            }
+
+            hiddenInput.value = currentRating;
+            updateStars(currentRating);
+        });
+
+        updateStars(0);
+    });
+</script>
 </body>
 </html>
