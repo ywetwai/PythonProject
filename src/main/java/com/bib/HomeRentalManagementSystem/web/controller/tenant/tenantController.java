@@ -16,6 +16,14 @@ public class tenantController {
         return mv;
     }
 
+    @GetMapping("/availableProperties")
+    public ModelAndView tenantAvailableProperties() {
+        ModelAndView mv = new ModelAndView("tenant/availableProperties");
+        mv.addObject("page", "availableProperties");
+        mv.addObject("pageTitle", "Available Properties");
+        return mv;
+    }
+
     @GetMapping("/myRentals")
     public ModelAndView myRentals() {
         ModelAndView mv = new ModelAndView("tenant/myRentals");
@@ -48,11 +56,11 @@ public class tenantController {
         return mv;
     }
 
-    @GetMapping("/reports")
-    public ModelAndView reports() {
-        ModelAndView mv = new ModelAndView("tenant/reports");
-        mv.addObject("page", "reports");
-        mv.addObject("pageTitle", "Reports");
+    @GetMapping("/contract")
+    public ModelAndView contract() {
+        ModelAndView mv = new ModelAndView("tenant/contract");
+        mv.addObject("page", "contract");
+        mv.addObject("pageTitle", "Contract");
         return mv;
     }
 
